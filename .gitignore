@@ -1,0 +1,8 @@
+# Everything you download or save yourself: real bars (licensed to you, not to be shared), splits, marks, logs.
+data/
+# Never commit a key.
+alpaca.json
+.env
+node_modules/
+*.log
+*.tmp

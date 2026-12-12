@@ -1,0 +1,10 @@
+Time Machine
+Copyright (c) 2026 Gurwinder Singh
+
+This product includes the following third-party software.
+
+TradingView Lightweight Charts™
+Copyright (c) 2025 TradingView, Inc. https://www.tradingview.com/
+Licensed under the Apache License, Version 2.0.
+Files: viewer/vendor/lightweight-charts.standalone.production.js (unmodified)
+Licence text: viewer/vendor/LIGHTWEIGHT-CHARTS-LICENSE.txt

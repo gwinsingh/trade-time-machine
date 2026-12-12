@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Time Machine</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Time Machine">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <aside id="picker">
+    <div class="brand"><a href="/" title="Time Machine"><img src="icon.svg" alt="" class="logo"> Time Machine</a></div>
+    <select id="trader"></select>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Ticker or setup…">
+      <div class="row">
+        <select id="f-setup"><option value="">All setups</option></select>
+      </div>
+      <div class="row">
+        <select id="f-side"><option value="">Long + short</option><option value="long">Long</option><option value="short">Short</option></select>
+        <select id="f-year"><option value="">All years</option></select>
+      </div>
+      <div class="row">
+        <select id="f-outcome"><option value="">Any outcome</option></select>
+        <select id="f-book" class="hidden" title="Intraday / swing book"></select>
+      </div>
+      <label class="chk"><input id="f-bars" type="checkbox" checked> Bars fetched only</label>
+      <label class="chk"><input id="f-carried" type="checkbox"> Include carried-in (entry not seen)</label>
+    </div>
+    <div class="row sortrow"><select id="sort" title="Order of the list">
+      <option value="new">Newest first</option><option value="old">Oldest first</option>
+      <option value="win">Top winners ($)</option><option value="loss">Top losers ($)</option></select></div>
+    <div id="count" class="muted"></div>
+    <ol id="list"></ol>
+    <div class="credit">Charts: <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView Lightweight Charts™</a><br>Trades read from the traders' public streams; they may hold errors. Not affiliated with them.</div>
+  </aside>
+
+  <main id="main">
+    <header id="controls">
+      <div class="title"><span id="pos-title">Pick a trade</span> <span id="pos-sub" class="muted"></span></div>
+      <div class="bar">
+        <button id="b-prevday" title="Previous day ([)">◀ day</button>
+        <select id="day"></select>
+        <button id="b-nextday" title="Next day (])">day ▶</button>
+        <span class="sep"></span>
+        <button id="b-back" title="Step back one bar (←)">⏮</button>
+        <button id="b-play" class="primary" title="Play / pause (Space)">▶ Play</button>
+        <button id="b-step" title="Step one bar (→)">⏭</button>
+        <label class="lbl" for="speed">speed</label><select id="speed" title="Replay speed in 1-min bars per second (keys ↑ ↓)"></select>
+        <span class="seg" id="tf"><button data-tf="1" class="on" title="1-min (T)">1m</button><button data-tf="5" title="5-min (T)">5m</button></span>
+        <select id="start" title="Where the replay starts">
+          <option value="04:00">start 04:00</option><option value="08:00" selected>start 08:00</option><option value="09:00">start 09:00</option><option value="09:29">start 09:29</option><option value="11:00">start 11:00</option><option value="16:00">start 16:00 (end of day)</option>
+        </select>
+        <span class="clock" id="clock">--:--</span>
+        <span class="seg chips" id="idx" title="Index change from yesterday's close at the replay time; click to choose the index panel"></span>
+        <select id="layout" title="Chart layout (L)"></select>
+        <span class="sep"></span>
+        <button id="b-yourcall" title="Your call (Y)">Your call</button>
+        <span class="seg" title="Focus: hide the trade list / the notes panel (F hides both); full screen (G)"><button id="b-left" title="Trade list">☰ list</button><button id="b-right" title="Notes panel">notes ▤</button><button id="b-full" title="Full screen (G)">⛶</button></span>
+        <button id="b-help" title="Keyboard shortcuts (?)">?</button>
+        <button id="b-set" class="gear" title="Settings: studies, crosshair sync, follow, splits" aria-label="Settings"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M-2.73 -7.73L-2.19 -10.78L2.19 -10.78L2.73 -7.73L3.53 -7.4L6.08 -9.17L9.17 -6.08L7.4 -3.53L7.73 -2.73L10.78 -2.19L10.78 2.19L7.73 2.73L7.4 3.53L9.17 6.08L6.08 9.17L3.53 7.4L2.73 7.73L2.19 10.78L-2.19 10.78L-2.73 7.73L-3.53 7.4L-6.08 9.17L-9.17 6.08L-7.4 3.53L-7.73 2.73L-10.78 2.19L-10.78 -2.19L-7.73 -2.73L-7.4 -3.53L-9.17 -6.08L-6.08 -9.17L-3.53 -7.4ZM3.6 0A3.6 3.6 0 1 0 -3.6 0A3.6 3.6 0 1 0 3.6 0Z"/></svg></button>
+      </div>
+      <div id="settings" class="hidden">
+        <h4>Studies <span class="muted">(intraday charts, as of the replay time)</span></h4>
+        <div class="row"><span class="seg" id="studies">
+          <button data-st="table" title="Numbers table: ATR(14), range used, 30m OR, gap, pre-market RVOL, RVOL (cum)">Table</button><button data-st="atr" title="80% and 100% ATR lines up from the day's low">ATR</button><button data-st="or" title="One 30m OR line up from the opening range's low">30m</button></span>
+          <select id="stn" title="Sessions averaged for the 30m OR and RVOL (cum). ATR is always 14 days; pre-market RVOL always 20, from lib/rvol.js"><option value="10">10d</option><option value="14">14d</option><option value="20">20d (= scan)</option><option value="30">30d</option></select></div>
+        <h4>Charts</h4>
+        <label class="chk"><input id="s-sync" type="checkbox" checked> Sync the crosshair across charts</label>
+        <label class="chk"><input id="follow" type="checkbox" checked> Follow the replay (keep the right edge in view)</label>
+        <label class="chk"><input id="s-split" type="checkbox" checked> Split-adjust to the replay day (prices as he saw them that day)</label>
+        <p class="muted">Price scales fit the candles only: a moving average far away runs off the chart. Kept on this device.</p>
+      </div>
+      <input id="scrub" type="range" min="0" max="960" value="0" step="1" title="Drag to move through the day">
+      <div id="yc" class="hidden">
+        <b>Your call</b>
+        <label>pause at <input id="yc-pause" type="time"></label>
+        <span class="seg" id="yc-side"><button data-side="long">Long</button><button data-side="short">Short</button></span>
+        <span class="muted">then click the chart:</span>
+        <span class="seg" id="yc-tool"><button data-tool="entry">Entry</button><button data-tool="stop">Stop</button><button data-tool="exit">Exit</button></span>
+        <button id="yc-undo">Undo</button>
+        <button id="yc-reveal" class="primary" title="Reveal his actions (R)">Reveal his trade</button>
+        <button id="yc-exit">Leave</button>
+        <span id="yc-msg" class="muted"></span>
+      </div>
+    </header>
+    <div id="data-note" class="hidden"></div>
+    <section id="charts"></section>
+  </main>
+
+  <aside id="panel">
+    <section id="p-screen"><h3>His screen <span id="screen-time" class="muted"></span></h3><div class="shots"></div></section>
+    <section id="p-trade"><h3>His trade</h3><div class="muted">Pick a trade on the left.</div></section>
+    <section id="p-compare" class="hidden"><h3>Your call vs his</h3><div></div></section>
+    <section id="p-day"><h3>That day</h3><div></div></section>
+  </aside>
+</div>
+
+<div id="lightbox" class="hidden"><div class="lb-inner"></div><div class="muted">click or Esc to close</div></div>
+<div id="help" class="hidden">
+  <h3>Keyboard</h3>
+  <table>
+    <tr><td>Space</td><td>play / pause</td></tr><tr><td>→ / ←</td><td>step one bar forward / back</td></tr>
+    <tr><td>↑ / ↓</td><td>faster / slower</td></tr><tr><td>T</td><td>1-min ↔ 5-min (the main intraday panel)</td></tr>
+    <tr><td>L</td><td>next chart layout</td></tr><tr><td>F</td><td>focus: hide / show the list and the notes</td></tr><tr><td>G</td><td>full screen</td></tr><tr><td>I</td><td>index panel: QQQ ↔ SPY</td></tr>
+    <tr><td>[ / ]</td><td>previous / next day</td></tr><tr><td>Home</td><td>back to the start time</td></tr>
+    <tr><td>O</td><td>jump to 09:29</td></tr><tr><td>E</td><td>jump to 2 min before his next action (watch mode)</td></tr>
+    <tr><td>Y</td><td>your-call mode</td></tr><tr><td>1 / 2 / 3</td><td>your-call tool: entry / stop / exit</td></tr>
+    <tr><td>R</td><td>reveal his trade</td></tr><tr><td>Esc</td><td>close</td></tr>
+  </table>
+  <p class="muted">Drag the gaps between charts to resize them (double-click a gap to reset); sizes are kept per layout on this device.
+    Every intraday chart and the 60-min chart run on from the two sessions before, after-hours and pre-market included.</p>
+  <p class="muted">Bars are revealed one at a time: the daily and 60-min charts build today's candle from the 1-min bars seen so far, so no chart shows the future.</p>
+</div>
+
+<script src="vendor/lightweight-charts.standalone.production.js"></script>
+<script src="lib/rvol.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
